@@ -10,9 +10,9 @@ HomeLink 在 `system_server` 里只改**一个**判定点：只要调用者是�
 
 - **只 Hook 一个点**：`com.android.server.pm.ShortcutService.hasShortcutHostPermissionInner(String packageName, int userId)`。`LauncherAppsService` 所有快捷方式 API（读取 / 图标 / 监听 / 触发 / 固定 / 权限查询）最终都汇聚到这个「调用包名 == 默认桌面」的比对；极少数改名 ROM 若没有 inner，则退到 `hasShortcutHostPermission(String, int, int, int)`。
 - **通用识别，不写死包名**：调用包必须 ① 非 `android` / `com.android.systemui` / 模块自身，② `FLAG_SYSTEM == 0`，③ 能解析到自己的 `ACTION_MAIN + CATEGORY_HOME` Activity（`MATCH_DEFAULT_ONLY`）。普通 App 不会声明 HOME，因此即使装了模块也读不到别人的快捷方式。
-- **安全边界清晰**：不改 `getDefaultLauncher()`、不动 `RoleManager`、不碰 `canSeeAnyPinnedShortcut`；Hook 内全部 `try/catch(Throwable)`，异常只记日志、不 `setResult`。
+- **安全边界清晰**：不改 `getDefaultLauncher()`、不动 `RoleManager`、不碰 `canSeeAnyPinnedShortcut`；Hook 内全部 `try/catch(Throwable)`，异常只记日志、不 `setResult`；inner 方法存在但 hook 安装失败时逐级回退 outer（1.0.1）。
 - **作用域只需系统框架**：`xposedscope` 指向 `@array/xposed_scope`，仅 1 项 `android`；**不要勾选桌面本身**。
-- **小**：R8 压缩 + v1 签名，APK 约 6.5 KB。
+- **小**：R8 压缩 + v1 签名，APK 约 6.6 KB。
 
 ## 放行后能用的能力
 
@@ -27,7 +27,7 @@ HomeLink 在 `system_server` 里只改**一个**判定点：只要调用者是�
 
 ## 安装与用法（LSPosed / root）
 
-1. 下载并安装 `homelink-1.0.0.apk`（见 Releases）。
+1. 下载并安装 `homelink-1.0.1.apk`（见 Releases）。
 2. 在 LSPosed 里启用 **HomeLink**。
 3. 作用域只勾选 **系统框架（System Framework / `android`）**；若没显示推荐预勾选，手动勾「系统框架」。不要勾桌面。
 4. 重启（或 LSPosed 软重启）。
@@ -48,10 +48,10 @@ HomeLink 在 `system_server` 里只改**一个**判定点：只要调用者是�
 
 ## 校验
 
-- APK 6,614 B，versionCode 1 / versionName 1.0.0，v1 签名、zipalign、非 debuggable、无权限、无导出组件、无 native 代码，APK 内 7 个条目。
-- SHA-256：`87e7eb5d8b92553f82afd5b9752d38a29ace98cb0414455cdb28eddc50fc3c51`
+- APK 6,721 B，versionCode 2 / versionName 1.0.1，v1 签名、zipalign、非 debuggable、无权限、无导出组件、无 native 代码，APK 内 7 个条目。
+- SHA-256：`a64a39561bcc405b5cb4fd448627c93e305c6375e5c57c277297ba7310b6da59`
 - 连续两次构建哈希一致；构建可复现（固定时间戳、R8 压缩，同输入同 SHA-256）。
-- JVM 逻辑测试 54 项断言通过（fake Android + fake Xposed）。
+- JVM 逻辑测试 65 项断言通过（fake Android + fake Xposed）。
 
 ## 安全
 
