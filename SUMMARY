@@ -1,0 +1,1 @@
+让第三方桌面读取并触发只有默认桌面才能用的应用快捷方式；只 Hook system_server 的 ShortcutService 一处权限闸门，仅对用户安装的 HOME 桌面放行，作用域只需勾选系统框架（android）。
