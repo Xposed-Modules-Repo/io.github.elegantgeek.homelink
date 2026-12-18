@@ -2,6 +2,8 @@
 
 给第三方桌面补上「默认桌面专属的应用快捷方式（app shortcuts）」能力 —— 独立 LSPosed 模块。
 
+> 源码仓库（含完整 README、构建脚本、测试与真机验收清单）：https://github.com/ElegantGeek/HomeLink
+
 Android 的 `ShortcutService` 只让系统默认桌面读写、触发应用快捷方式；第三方桌面没拿到 HOME role 时，调用 `LauncherApps.getShortcuts(...)` / `getShortcutIconFd(...)` / `startShortcut(...)` / `pinShortcuts(...)` 会被直接拒绝（`SecurityException: Caller can't access shortcut information`），`hasShortcutHostPermission()` 也是 `false`。
 
 HomeLink 在 `system_server` 里只改**一个**判定点：只要调用者是用户安装的、声明了 HOME Activity 的第三方桌面，就放行快捷方式宿主权限。**不改系统真实默认桌面、不接管 HOME role、不碰系统数据库**——桌面的默认判定仍由 NoHome 那类模块或系统设置负责，两者互相独立、可同时安装。
